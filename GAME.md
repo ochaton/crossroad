@@ -35,6 +35,8 @@ Required:
 - the player manually controls traffic lights
 - cars that enter the intersection continue through it
 
+Early goals may temporarily use straight-through traffic only. Left and right intents remain part of the core game, but do not need to appear in every early slice.
+
 Not part of the starting core:
 
 - multiple intersections
@@ -78,6 +80,18 @@ This is central to the game feel:
 - crashes should feel like the player's timing or judgment failed
 - the game should create "I can still save this" moments
 
+Crash detection should be arcade-forgiving, not pixel-perfect.
+
+Cars should have a gameplay hitbox that is slightly smaller than the visible car shape on all sides. The player should feel punished for real bad timing, not for two sprites barely touching corners.
+
+This means:
+
+- the visible car can overlap slightly before a crash
+- near misses should feel possible and exciting
+- crashes should happen only when the dangerous overlap is visually meaningful
+- hitboxes should be consistent and learnable
+- the hitbox may be debug-visible during tuning, but not required in normal play
+
 ## Traffic Feel
 
 Status: approved
@@ -101,6 +115,40 @@ Core simulation ideas:
 - clear movement paths through the intersection
 - conflict zones
 - crashes
+- fixed-step simulation tick
+
+Starting feel-tuning values:
+
+- simulation tick rate: 60 ticks/sec
+- reaction delay after green: about 180 ms
+- cars accelerate from rest after the reaction delay
+- acceleration: about 900 px/sec^2
+- cruising speed: about 200 px/sec
+- cars should reach cruising speed after launch, then keep that simple constant speed
+
+These values are approved as a starting feel target, not final balance.
+
+The simulation should run on a fixed internal tick before crash tuning becomes important. Rendering may still use the browser/game engine frame loop, but traffic movement, timers, spawning, and crash checks should advance through fixed simulation steps.
+
+Reason:
+
+- crash timing must feel consistent
+- near misses must be tunable
+- future replay/scoreboard work needs deterministic simulation
+- converting after crash tuning risks changing the game feel
+
+This does not mean building replay yet. The fixed simulation step is now approved for core traffic feel; replay storage, replay playback, validation, and scoreboard remain delayed.
+
+Crash presentation should be immediate and readable.
+
+Starting crash presentation:
+
+- crashed cars stop or visibly mark the crash point
+- the crash point should be obvious without text
+- the player should understand which risky flow caused it
+- after a crash, show one simple restart/retry affordance only if the current run cannot continue
+
+Do not build a menu structure, full results screen, scoring screen, or level-style "repeat" flow yet.
 
 ## Visual Readability
 
@@ -190,6 +238,8 @@ Not required in the MVP:
 
 The MVP should be judged by a 60-second playtest: if a new player can tap lights, move cars, feel queue pressure, and try a risky multi-green state within one minute, the MVP is doing its job.
 
+This MVP section describes the already-proven first slice. Later goals may add items that were not required for the MVP, such as fixed-step simulation and crash consequences.
+
 ## Core Success Metrics
 
 Status: approved
@@ -236,6 +286,12 @@ Lane complexity:
 - includes left-only, straight-right, and varied road layouts
 - delayed until the one-lane/one-stream-per-side model is readable and fun
 
+Replay system:
+
+- accepted as a future direction
+- fixed-step simulation may exist before replay
+- replay storage, playback UI, validation, and submission are delayed
+
 ## Rejected Ideas
 
 Status: rejected
@@ -262,6 +318,8 @@ Levels before endless sandbox:
 Status: open
 
 These questions affect player feel and should be answered before adding outer systems:
+
+These are not all part of the current goal. For example, advanced warning UI remains open for later; the current crash goal should rely on immediate readable crash feedback, not pre-crash warning systems.
 
 - How much warning should the player get before a crash?
 - Should danger be shown only through readable trajectories, or also through explicit warning UI?

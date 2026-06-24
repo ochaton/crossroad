@@ -11,7 +11,7 @@ export const CONFIG = {
   // Motion
   speed: 200, // px/sec cruising speed
   accel: 900, // px/sec^2 (how fast a car reaches cruising speed)
-  reactionDelay: 350, // ms after green before the front car launches
+  reactionDelay: 180, // ms after green before the front car launches
 
   // Spawning (ms between arrivals per side)
   spawnMin: 1100,

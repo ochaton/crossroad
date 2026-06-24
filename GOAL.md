@@ -1,34 +1,40 @@
 # GOAL.md
 
-Current goal: minimal playable intersection toy.
+Current goal: make risky flow mechanically real on fixed ticks.
 
-Reference: `GAME.md` -> `Minimal Valuable Product`, `Core Feeling`, `Player Control`, `Risk Model`, `Visual Readability`.
+Reference: `GAME.md` -> `Risk Model`, `Traffic Feel`, `Core Success Metrics`.
 
 ## Must Prove
 
-- one intersection can create queue pressure
-- tapping signals feels direct
-- opening multiple greens feels tempting and risky
+- multiple greens can create a visible dangerous situation
+- a crash feels like the player's timing/judgment failed
+- closing a green can feel like "I saved it in time"
+- crash timing feels consistent across frame rates
 
 ## Done When
 
-- four-way intersection is visible
-- cars queue on N/E/S/W
-- tap side toggles red/green
-- green sides release cars
-- multiple greens are allowed
-- basic flow/risk is readable within 60 seconds
+- traffic simulation advances on a fixed internal tick
+- straight-through crossing flows can conflict in the center box
+- cars use gameplay hitboxes slightly smaller than their visible bodies
+- conflicting cars crash only when their timing overlaps
+- near misses can happen without feeling like bugs
+- crashed cars visibly stop or mark the crash point
+- restart/retry is available if a crash ends the run
+- the player can avoid a crash by closing a risky green early enough
+- the result is readable without tutorial text
 
 ## Out
 
 - score
 - levels
-- menus
+- menu structure
 - persistence
 - PWA/offline
-- replay
 - scoreboard
 - lane variants
-- polished art
-- full crash system
 - left/right turns
+- advanced warnings
+- realistic physics
+- replay storage
+- replay playback
+- replay validation
