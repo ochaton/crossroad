@@ -68,6 +68,11 @@ export class Side {
     this.tint.color = this.green ? CONFIG.greenTint : CONFIG.redTint;
   }
 
+  /** Cars that have crossed the stop line and are not yet crashed. */
+  releasedCars(): Car[] {
+    return this.cars.filter((c) => c.released && !c.crashed);
+  }
+
   /** Step the simulation for this side. dtMs in milliseconds. */
   update(dtMs: number): void {
     const dt = dtMs / 1000;

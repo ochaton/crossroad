@@ -2,23 +2,18 @@
 
 Single implementation surface. Owned by Claude. Tracks the current `GOAL.md`.
 
-**Goal status:** `done` — MVP intersection toy committed (3841407).
+**Goal status:** `done` — crash tuning goal complete.
 _(values: in-progress / needs-human-input / done / stuck)_
 
 ## Plan
 
-1. Geometry + draw intersection (roads, center box, stop bars)
+1. Add `TICK_MS` constant + `hitboxShrink` to config
    → check yourself
-2. 4 traffic lights + tap zones → toggle red/green, immediate visual feedback
-   → consult GOAL.md (tap feels direct?)
-3. Car spawning + queueing with headway per side
-   → check yourself
-4. Green release w/ reaction delay → cars drive straight through, exit; multiple greens allowed
-   → consult GOAL.md (readable in 60s? tempting/risky?)
-5. Validate: `pnpm check` + `run` + `code-review`
-
-Scope: straight-through traffic only. No crash logic (out per GOAL). Risk is
-communicated by visible path overlap when multiple greens are open.
+2. `Car.setCrashed()` + `crashed` flag — freeze car, change color
+3. `Side.releasedCars()` — expose in-box cars for collision check
+4. `GameScene`: fixed-tick accumulator, collision loop, `triggerCrash()`, retry overlay
+   → check yourself (pnpm check)
+5. Validate: `pnpm check` + live playtest via Playwright
 
 ## Progress
 
@@ -27,10 +22,14 @@ communicated by visible path overlap when multiple greens are open.
 - [x] Lights + tap wedges + tint/dot feedback (`Side.ts`)
 - [x] Car spawn + queue + headway (`Car.ts`, `Side.ts`)
 - [x] Green release + reaction delay + straight-through + multi-green
-- [x] Validate: `pnpm check` green, `pnpm build` green, live playtest via CDP
-      (queues build under red; tapping N+W → green tint/dot + cars release as
-      cyan; conflicting paths cross center box = readable risk). code-review applied.
-- [x] Committed on `master` (deploy branch); junk artifacts gitignored.
+- [x] MVP validated: `pnpm check` green, live playtest. Committed (3841407).
+- [x] Fixed simulation tick at 60 ticks/sec (`TICK_MS` in `config.ts`, accumulator in `GameScene`)
+- [x] Hitbox collision: AABB with `hitboxShrink=4` — near-misses possible
+- [x] `Car.setCrashed()`: freezes car, turns it red
+- [x] `Side.releasedCars()`: returns in-box non-crashed cars for collision check
+- [x] Crash marker (orange bullseye) at crash point
+- [x] "CRASH / TAP TO RETRY" overlay; tap reloads page
+- [x] Validated: `pnpm check` green; Playwright confirms crash detection + retry works
 
 ## Blockers
 
@@ -40,4 +39,7 @@ communicated by visible path overlap when multiple greens are open.
 
 Claude's disagreements / concerns for human review. Non-blocking.
 
-- Deploy targets `master`; no `main` branch exists in repo, so `master` is the working+deploy branch. Resolved — committed to `master`.
+- `window.location.reload()` for retry is simple and correct for now; if in-engine reset
+  is ever needed (e.g. for replay or score tracking), `GameScene` will need a `reset()`
+  method that kills all actors and re-runs `setup()`.
+- Deploy targets `master`; no `main` branch exists in repo, so `master` is the working+deploy branch.

@@ -17,6 +17,9 @@ export const CONFIG = {
   spawnMin: 1100,
   spawnMax: 2600,
 
+  // Collision: hitbox shrinks inward this many px on each side of the visible car.
+  hitboxShrink: 4,
+
   // Colors
   bg: Color.fromHex('#1d2025'),
   road: Color.fromHex('#33373f'),
@@ -24,6 +27,8 @@ export const CONFIG = {
   stopBar: Color.fromHex('#d7dade'),
   carColor: Color.fromHex('#f2c14e'),
   carMoving: Color.fromHex('#7fd1b9'),
+  carCrashed: Color.fromHex('#e54646'),
+  crashMarker: Color.fromHex('#ff6b35'),
   greenTint: Color.fromRGB(80, 220, 120, 0.18),
   redTint: Color.fromRGB(230, 70, 70, 0.16),
   lightGreen: Color.fromHex('#36d65f'),
@@ -32,3 +37,6 @@ export const CONFIG = {
 
 // Center-to-center spacing required between cars in a queue.
 export const SPACING = CONFIG.carLength + CONFIG.gap;
+
+// Fixed simulation tick (ms). Crash timing is consistent across frame rates.
+export const TICK_MS = 1000 / 60;

@@ -1,15 +1,35 @@
-import { Actor, type Engine, Rectangle, Scene, vec, type Vector } from 'excalibur';
-import { CONFIG } from './config';
+import {
+  Actor,
+  Circle,
+  Color,
+  type Engine,
+  Font,
+  Label,
+  Rectangle,
+  Scene,
+  vec,
+  type Vector,
+} from 'excalibur';
+import { Car } from './Car';
+import { CONFIG, TICK_MS } from './config';
 import { BOX_HALF, buildSides, SIDES, type SideId } from './geometry';
 import { Side } from './Side';
+
+type SimState = 'running' | 'crashed';
 
 export class GameScene extends Scene {
   private sides: Record<SideId, Side> | null = null;
   private center = vec(0, 0);
+  private simState: SimState = 'running';
+  private tickAccum = 0;
+  private engineRef!: Engine;
 
   override onInitialize(engine: Engine): void {
-    // Fixed logical resolution (set on the Engine) — independent of device size,
-    // so rotation/resize just rescales and geometry never goes stale or zero.
+    this.engineRef = engine;
+    this.setup(engine);
+  }
+
+  private setup(engine: Engine): void {
     const { width, height } = engine.screen.resolution;
     this.center = vec(width / 2, height / 2);
 
@@ -23,17 +43,110 @@ export class GameScene extends Scene {
       W: new Side(geo.W, this),
     };
 
-    // Tap anywhere in a side's screen wedge toggles that light — forgiving on phones.
     this.input.pointers.primary.on('down', (evt) => {
+      if (this.simState === 'crashed') {
+        window.location.reload();
+        return;
+      }
       this.sides?.[this.sideAt(evt.worldPos)].toggle();
     });
   }
 
   override onPreUpdate(_engine: Engine, elapsed: number): void {
     if (!this.sides) return;
-    for (const id of SIDES) {
-      this.sides[id].update(elapsed);
+
+    this.tickAccum += elapsed;
+    while (this.simState === 'running' && this.tickAccum >= TICK_MS) {
+      this.simulateTick();
+      this.tickAccum -= TICK_MS;
     }
+  }
+
+  private simulateTick(): void {
+    for (const id of SIDES) {
+      this.sides![id].update(TICK_MS);
+    }
+    this.checkCollisions();
+  }
+
+  private checkCollisions(): void {
+    const vertCars = [...this.sides!.N.releasedCars(), ...this.sides!.S.releasedCars()];
+    const horizCars = [...this.sides!.E.releasedCars(), ...this.sides!.W.releasedCars()];
+
+    for (const v of vertCars) {
+      for (const h of horizCars) {
+        if (this.hitboxOverlap(v, h)) {
+          this.triggerCrash(v, h);
+          return;
+        }
+      }
+    }
+  }
+
+  private hitboxOverlap(a: Car, b: Car): boolean {
+    const s = CONFIG.hitboxShrink;
+    const aHW = a.width / 2 - s;
+    const aHH = a.height / 2 - s;
+    const bHW = b.width / 2 - s;
+    const bHH = b.height / 2 - s;
+    return Math.abs(a.pos.x - b.pos.x) < aHW + bHW && Math.abs(a.pos.y - b.pos.y) < aHH + bHH;
+  }
+
+  private triggerCrash(a: Car, b: Car): void {
+    this.simState = 'crashed';
+    a.setCrashed();
+    b.setCrashed();
+
+    const crashPos = vec((a.pos.x + b.pos.x) / 2, (a.pos.y + b.pos.y) / 2);
+    this.addCrashMarker(crashPos);
+    this.showRetryOverlay();
+  }
+
+  private addCrashMarker(pos: Vector): void {
+    // Outer flash ring
+    const ring = new Actor({ pos, z: 20 });
+    ring.graphics.use(new Circle({ radius: 24, color: Color.fromHex('#ff6b35') }));
+    this.add(ring);
+
+    // Inner dark dot — creates a "bullseye" crash icon
+    const dot = new Actor({ pos, z: 21 });
+    dot.graphics.use(new Circle({ radius: 10, color: Color.fromHex('#1d2025') }));
+    this.add(dot);
+  }
+
+  private showRetryOverlay(): void {
+    const { width, height } = this.engineRef.screen.resolution;
+    const cx = width / 2;
+    const ry = height * 0.78;
+
+    // Pill background
+    const pill = new Actor({ pos: vec(cx, ry), z: 50 });
+    pill.graphics.use(
+      new Rectangle({
+        width: 300,
+        height: 68,
+        color: Color.fromRGB(20, 22, 26, 0.9),
+      }),
+    );
+    this.add(pill);
+
+    // "CRASH" heading
+    const heading = new Label({
+      text: 'CRASH',
+      pos: vec(cx, ry - 16),
+      z: 51,
+      font: new Font({ size: 22, color: Color.fromHex('#e54646'), bold: true }),
+    });
+    this.add(heading);
+
+    // "TAP TO RETRY" prompt
+    const prompt = new Label({
+      text: 'TAP TO RETRY',
+      pos: vec(cx, ry + 14),
+      z: 51,
+      font: new Font({ size: 16, color: Color.fromHex('#d7dade') }),
+    });
+    this.add(prompt);
   }
 
   private sideAt(p: Vector): SideId {

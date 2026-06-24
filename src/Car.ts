@@ -10,6 +10,8 @@ export class Car extends Actor {
   fwdSpeed = 0;
   /** Once past the stop line, the car ignores the light and just clears. */
   released = false;
+  /** Set when this car is involved in a crash — stops all movement. */
+  crashed = false;
 
   private readonly graphic: Rectangle;
 
@@ -28,8 +30,16 @@ export class Car extends Actor {
     this.graphics.use(this.graphic);
   }
 
+  /** Mark this car as crashed: freeze it and change color. */
+  setCrashed(): void {
+    this.crashed = true;
+    this.fwdSpeed = 0;
+    this.graphic.color = CONFIG.carCrashed;
+  }
+
   /** Advance toward a target distance, accelerating up to cruising speed. */
   advanceTo(targetDist: number, dtSeconds: number): void {
+    if (this.crashed) return;
     const remaining = targetDist - this.dist;
     if (remaining <= 0.5) {
       this.fwdSpeed = 0;
