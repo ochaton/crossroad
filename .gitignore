@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.DS_Store
+.vite
+.playwright-mcp
+red-queues.png
+mvp-initial.png
+mvp-after.png
