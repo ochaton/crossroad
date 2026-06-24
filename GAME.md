@@ -133,6 +133,63 @@ The design priority is:
 
 This means the early game should be judged by whether the basic loop stays interesting without external rewards.
 
+## Minimal Valuable Product
+
+Status: approved
+
+The first developer goal is a playable intersection toy that proves the core feeling.
+
+The player must be able to:
+
+- see one readable four-way intersection
+- see queues of cars waiting on all 4 sides
+- tap each side to toggle that side between red and green
+- watch cars enter from green sides
+- create unsafe combinations by opening multiple greens
+- understand, without instruction text, that more green means more flow and more risk
+
+The MVP is valuable only if it already creates the basic emotional loop:
+
+1. queues build pressure
+2. the player opens a green to release pressure
+3. the player is tempted to open another green
+4. traffic flow improves
+5. the player sees that overlapping flows can become dangerous
+
+Required in the MVP:
+
+- 1 intersection
+- 4 independent red/green signals
+- simple car spawning
+- visible queues
+- cars moving through the intersection
+- at least straight-moving traffic
+- immediate tap feedback
+- mobile-friendly input zones
+
+Allowed to be rough in the MVP:
+
+- art polish
+- exact traffic balance
+- scoring
+- sound
+- persistence
+- menu structure
+- full crash logic
+
+Not required in the MVP:
+
+- levels
+- scoreboard
+- offline/PWA
+- replay
+- deterministic simulation
+- left/right turn complexity
+- lane variants
+- advanced warnings
+
+The MVP should be judged by a 60-second playtest: if a new player can tap lights, move cars, feel queue pressure, and try a risky multi-green state within one minute, the MVP is doing its job.
+
 ## Core Success Metrics
 
 Status: approved
