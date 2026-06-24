@@ -2,7 +2,7 @@
 
 Single implementation surface. Owned by Claude. Tracks the current `GOAL.md`.
 
-**Goal status:** `in-progress` — MVP intersection toy being implemented.
+**Goal status:** `done` — MVP intersection toy committed (3841407).
 _(values: in-progress / needs-human-input / done / stuck)_
 
 ## Plan
@@ -29,7 +29,8 @@ communicated by visible path overlap when multiple greens are open.
 - [x] Green release + reaction delay + straight-through + multi-green
 - [x] Validate: `pnpm check` green, `pnpm build` green, live playtest via CDP
       (queues build under red; tapping N+W → green tint/dot + cars release as
-      cyan; conflicting paths cross center box = readable risk). code-review pending.
+      cyan; conflicting paths cross center box = readable risk). code-review applied.
+- [x] Committed on `master` (deploy branch); junk artifacts gitignored.
 
 ## Blockers
 
@@ -39,4 +40,4 @@ communicated by visible path overlap when multiple greens are open.
 
 Claude's disagreements / concerns for human review. Non-blocking.
 
-- `GOAL.md` deploys from `master`, but repo's nominal main branch is `main`. CI covers both; deploy targets `master`. Confirm intent.
+- Deploy targets `master`; no `main` branch exists in repo, so `master` is the working+deploy branch. Resolved — committed to `master`.
